@@ -27,20 +27,22 @@ public class ProductController {
                                                  @PathVariable Long categoryId) {
         ProductDTO responseProductDTO = productService.addProduct(productDTO, categoryId);
 
-        return new ResponseEntity<>(responseProductDTO, HttpStatus.CREATED);
+        return new ResponseEntity<>(responseProductDTO, HttpStatus.OK);
     }
 
     @GetMapping("/public/products")
     public ResponseEntity<ProductResponse> getAllProducts(
+            @RequestParam(name="keyword",required = false) String keyword,
+            @RequestParam(name="category",required = false) String category,
             @RequestParam(name = "pageNumber", defaultValue = AppCanstants.PAGE_NUMBER, required = false) Integer pageNumber,
             @RequestParam(name = "pageSize", defaultValue = AppCanstants.PAGE_SIZE, required = false) Integer pageSize,
             @RequestParam(name = "sortBy", defaultValue = AppCanstants.SORT_PRODUCTS_BY, required = false) String sortBy,
             @RequestParam(name = "sortOrder", defaultValue = AppCanstants.SORT_DIR, required = false) String sortOrder
 
     ) {
-        ProductResponse productResponse = productService.getAllProducts(pageNumber, pageSize, sortBy, sortOrder);
+        ProductResponse productResponse = productService.getAllProducts(pageNumber, pageSize, sortBy, sortOrder,keyword,category);
 
-        return new ResponseEntity<>(productResponse, HttpStatus.FOUND);
+        return new ResponseEntity<>(productResponse, HttpStatus.OK);
     }
 
     @GetMapping("/public/categories/{categoryId}/products")
@@ -68,7 +70,7 @@ public class ProductController {
     ) {
         ProductResponse productResponse = productService.searchProductBykeyword(keyword, pageNumber, pageSize, sortBy, sortOrder);
 
-        return new ResponseEntity<>(productResponse, HttpStatus.FOUND);
+        return new ResponseEntity<>(productResponse, HttpStatus.OK);
     }
 
     @PutMapping("/admin/products/{productId}")
@@ -87,10 +89,66 @@ public class ProductController {
     }
 
 
-    @PutMapping(value = "admin/products/{productId}/image")
+    @PutMapping(value="admin/products/{productId}/image")
     public ResponseEntity<ProductDTO> updateProductImage(@PathVariable Long productId,
                                                          @RequestParam("image") MultipartFile image) throws IOException {
         ProductDTO updatedProduct = productService.updateProductImage(productId, image);
+        return new ResponseEntity<>(updatedProduct, HttpStatus.OK);
+    }
+
+
+    @GetMapping("/admin/products")
+    public ResponseEntity<ProductResponse> getAllProductsForAdmin(
+
+            @RequestParam(name = "pageNumber", defaultValue = AppCanstants.PAGE_NUMBER, required = false) Integer pageNumber,
+            @RequestParam(name = "pageSize", defaultValue = AppCanstants.PAGE_SIZE, required = false) Integer pageSize,
+            @RequestParam(name = "sortBy", defaultValue = AppCanstants.SORT_PRODUCTS_BY, required = false) String sortBy,
+            @RequestParam(name = "sortOrder", defaultValue = AppCanstants.SORT_DIR, required = false) String sortOrder
+
+    ) {
+        ProductResponse productResponse = productService.getAllProductsForAdmin(pageNumber, pageSize, sortBy, sortOrder);
+
+        return new ResponseEntity<>(productResponse, HttpStatus.OK);
+    }
+
+    @GetMapping("/seller/products")
+    public ResponseEntity<ProductResponse> getAllProductsForSeller(
+
+            @RequestParam(name = "pageNumber", defaultValue = AppCanstants.PAGE_NUMBER, required = false) Integer pageNumber,
+            @RequestParam(name = "pageSize", defaultValue = AppCanstants.PAGE_SIZE, required = false) Integer pageSize,
+            @RequestParam(name = "sortBy", defaultValue = AppCanstants.SORT_PRODUCTS_BY, required = false) String sortBy,
+            @RequestParam(name = "sortOrder", defaultValue = AppCanstants.SORT_DIR, required = false) String sortOrder
+
+    ) {
+        ProductResponse productResponse = productService.getAllProductsForSeller(pageNumber, pageSize, sortBy, sortOrder);
+
+        return new ResponseEntity<>(productResponse, HttpStatus.OK);
+    }
+    @DeleteMapping("/seller/products/{productId}")
+    public ResponseEntity<ProductDTO> deleteProductSeller(@PathVariable Long productId) {
+        ProductDTO productDTO = productService.deleteProductSeller(productId);
+
+        return new ResponseEntity<>(productDTO, HttpStatus.OK);
+    }
+    @PostMapping("/seller/categories/{categoryId}/product")
+    public ResponseEntity<ProductDTO> addProductBySeller(@Valid @RequestBody ProductDTO productDTO,
+                                                 @PathVariable Long categoryId) {
+        ProductDTO responseProductDTO = productService.addProductBySeller(productDTO, categoryId);
+
+        return new ResponseEntity<>(responseProductDTO, HttpStatus.OK);
+    }
+
+    @PutMapping("/seller/products/{productId}")
+    public ResponseEntity<ProductDTO> updateProductSeller(@Valid @RequestBody ProductDTO productDTO,
+                                                          @PathVariable Long productId) {
+        ProductDTO responseProductDTO = productService.updateProductSeller(productId, productDTO);
+        return new ResponseEntity<>(responseProductDTO, HttpStatus.OK);
+    }
+
+    @PutMapping("/seller/products/{productId}/image")
+    public ResponseEntity<ProductDTO> updateProductImageSeller(@PathVariable Long productId,
+                                                               @RequestParam("image") MultipartFile image) throws IOException {
+        ProductDTO updatedProduct = productService.updateProductImageSeller(productId, image);
         return new ResponseEntity<>(updatedProduct, HttpStatus.OK);
     }
 }

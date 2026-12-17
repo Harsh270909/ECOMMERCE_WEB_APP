@@ -1,6 +1,7 @@
 package com.ecommerce.project.payload;
 
 
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -19,4 +20,6 @@ public class CartItemDTO {
     private Double discount;
 
     private Double productPrice;
+
+    private Long productId;
 }

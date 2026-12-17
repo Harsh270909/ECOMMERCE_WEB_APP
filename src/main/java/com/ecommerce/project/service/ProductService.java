@@ -11,9 +11,13 @@ public interface ProductService {
 
     ProductDTO addProduct(ProductDTO productDTO, Long categoryId);
 
+    ProductDTO addProductBySeller(ProductDTO productDTO, Long categoryId);
+
+    ProductDTO updateProductSeller(Long productId, ProductDTO productDTO);
+    ProductDTO updateProductImageSeller(Long productId, MultipartFile image) throws IOException;
 
 
-    ProductResponse getAllProducts(Integer pageNumber, Integer pageSize, String sortBy, String by);
+    ProductResponse getAllProducts(Integer pageNumber, Integer pageSize, String sortBy, String by, String keyword, String category);
     ProductResponse searchByCategory( Long categoryId,Integer pageNumber, Integer pageSize, String sortBy, String sortOrder);
     ProductResponse searchProductBykeyword(String keyword, Integer pageNumber, Integer pageSize, String sortBy, String sortOrder);
 
@@ -21,5 +25,11 @@ public interface ProductService {
 
     ProductDTO deleteProduct(Long productId);
 
+    ProductDTO deleteProductSeller(Long productId);
+
     ProductDTO updateProductImage(Long productId, MultipartFile image) throws IOException;
+
+    ProductResponse getAllProductsForAdmin(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder);
+
+    ProductResponse getAllProductsForSeller(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder);
 }

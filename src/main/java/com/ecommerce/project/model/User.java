@@ -1,6 +1,5 @@
 package com.ecommerce.project.model;
 
-
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -19,8 +18,9 @@ import java.util.Set;
         uniqueConstraints = {
                 @UniqueConstraint(columnNames = "username"),
                 @UniqueConstraint(columnNames = "email")
-                            })
+        })
 public class User {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "user_id")
@@ -37,12 +37,10 @@ public class User {
     @Column(name = "email")
     private String email;
 
-
     @NotBlank
     @Size(max = 120)
-    @Column(name="password")
+    @Column(name = "password")
     private String password;
-
 
     public User(String username, String email, String password) {
         this.username = username;
@@ -50,9 +48,9 @@ public class User {
         this.password = password;
     }
 
-    @Setter
-    @Getter
-    @ManyToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST}, fetch = FetchType.EAGER)
+    // FIX: cascade hata diya, kyunki Role pehle se DB me hota hai
+    @ToString.Exclude
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "user_role",
             joinColumns = @JoinColumn(name = "user_id"),
@@ -60,50 +58,15 @@ public class User {
     )
     private Set<Role> roles = new HashSet<>();
 
-
-    @Getter
-    @Setter
-    @OneToMany(mappedBy = "user", cascade = {CascadeType.PERSIST,CascadeType.MERGE},orphanRemoval = true)
-//    @JoinTable(name = "user_address",
-//               joinColumns = @JoinColumn(name = "user_id"),
-//               inverseJoinColumns = @JoinColumn(name="address_id")
-//                )
-    private List<Address> addresses=new ArrayList<>();
-
+    @ToString.Exclude
+    @OneToMany(mappedBy = "user", cascade = {CascadeType.PERSIST, CascadeType.MERGE}, orphanRemoval = true)
+    private List<Address> addresses = new ArrayList<>();
 
     @ToString.Exclude
-    @OneToMany(mappedBy = "user",cascade = {CascadeType.PERSIST,CascadeType.MERGE},orphanRemoval = true)
+    @OneToMany(mappedBy = "user", cascade = {CascadeType.PERSIST, CascadeType.MERGE}, orphanRemoval = true)
     private Set<Product> products;
 
     @ToString.Exclude
-    @OneToOne(mappedBy = "user",cascade = {CascadeType.MERGE,CascadeType.PERSIST},orphanRemoval = true)
+    @OneToOne(mappedBy = "user", cascade = {CascadeType.MERGE, CascadeType.PERSIST}, orphanRemoval = true)
     private Cart cart;
-
-
-
-    public Long getUserId() {
-        return userId;
-    }
-
-    public String getUsername() {
-        return username;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public String getPassword() {
-        return password;
-    }
-
-    public Set<Role> getRoles() {
-        return roles;
-    }
-
-    public void setRoles(Set<Role> roles) {
-        this.roles = roles;
-    }
-
-
 }
