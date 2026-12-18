@@ -85,8 +85,8 @@ public class JwtUtils {
                 .path("/")
                 .maxAge(24 * 60 * 60)
                 .httpOnly(false)
-                .secure(false)
-                .sameSite("Lax")
+                .secure(true)
+                .sameSite("None")
                 .build();
 
         return cookie;
@@ -96,6 +96,8 @@ public class JwtUtils {
         return ResponseCookie.from(jwtCookie, "")
                 .path("/")
                 .maxAge(0)
+                .secure(true)
+                .sameSite("None")
                 .build();
     }
 
@@ -168,7 +170,7 @@ public class JwtUtils {
 
         catch (MalformedJwtException exception)
         {
-           logger.error("Invalid JWT token :{}",exception.getMessage());
+            logger.error("Invalid JWT token :{}",exception.getMessage());
         }
         catch (ExpiredJwtException exception)
         {
