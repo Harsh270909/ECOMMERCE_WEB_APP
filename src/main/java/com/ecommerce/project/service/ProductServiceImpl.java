@@ -23,6 +23,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -60,6 +61,7 @@ public class ProductServiceImpl implements ProductService {
     @Autowired
     private AuthUtil authUtil;
 
+    @Transactional
     public ProductDTO addProduct(ProductDTO productDTO, Long categoryId) {
 
 
@@ -78,9 +80,9 @@ public class ProductServiceImpl implements ProductService {
         if (isProductNotPersent) {
 
             Product product = modelMapper.map(productDTO, Product.class);
-           product.setImage("default_image");
-         product.setCategory(category);
-         product.setUser(authUtil.loggedInUser());
+            product.setImage("default_image");
+            product.setCategory(category);
+            product.setUser(authUtil.loggedInUser());
 
             System.out.println("Price = " + product.getPrice());
             System.out.println("Discount = " + product.getDiscount());
@@ -106,6 +108,7 @@ public class ProductServiceImpl implements ProductService {
 
 
 
+    @Transactional
     public ProductDTO addProductBySeller(ProductDTO productDTO, Long categoryId) {
 
 
@@ -166,7 +169,7 @@ public class ProductServiceImpl implements ProductService {
         {
             spec=spec.and((root,query,criteriaBuilder)->
                     criteriaBuilder.like(criteriaBuilder.lower(root.get("productName")),"%"+keyword.toLowerCase()+"%")
-                    );
+            );
         }
         if(category!=null && !category.isEmpty())
         {
@@ -185,10 +188,10 @@ public class ProductServiceImpl implements ProductService {
 
         List<ProductDTO> productDTOS = products.stream()
                 .map(product -> {
-                          ProductDTO productDTO =  modelMapper.map(product, ProductDTO.class);
-                          productDTO.setImage(constructImageUrl(product.getImage()));
-                          return productDTO;
-                        }).toList();
+                    ProductDTO productDTO =  modelMapper.map(product, ProductDTO.class);
+                    productDTO.setImage(constructImageUrl(product.getImage()));
+                    return productDTO;
+                }).toList();
 
 
         ProductResponse productResponse = new ProductResponse();
